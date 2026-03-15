@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BingeBox</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e50914;
+    --red-dark: #b20710;
+    --gold: #f5c518;
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1f1f1f;
+    --text: #fff;
+    --muted: #a0a0a0;
+    --navbar-h: 68px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; overflow-x:hidden; }
+
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:#333; border-radius:99px; }
+
+  /* LOGIN */
+  #loginPage { min-height:100vh; display:flex; justify-content:center; align-items:center; position:relative; overflow:hidden; }
+  .login-bg {
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(229,9,20,.25) 0%, transparent 70%),
+      url("https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=1600") center/cover no-repeat;
+    filter:brightness(.55); transform:scale(1.04);
+    animation:bgPan 18s ease-in-out infinite alternate;
+  }
+  @keyframes bgPan { to { transform:scale(1.08) translateX(-1%); } }
+  .login-box {
+    position:relative; background:rgba(10,10,10,.88); backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.08); padding:48px 44px; width:360px;
+    border-radius:16px; animation:fadeUp .6s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .login-logo { font-family:'Bebas Neue',sans-serif; font-size:42px; color:var(--red); letter-spacing:2px; margin-bottom:28px; text-align:center; }
+  .login-box h2 { font-size:22px; font-weight:600; margin-bottom:24px; }
+  .field { position:relative; margin-bottom:16px; }
+  .field input {
+    width:100%; padding:14px 16px; background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#fff;
+    font-size:14px; font-family:inherit; transition:border .2s,background .2s; outline:none;
+  }
+  .field input::placeholder { color:var(--muted); }
+  .field input:focus { border-color:var(--red); background:rgba(255,255,255,.1); }
+  .btn-primary {
+    width:100%; padding:14px; background:var(--red); color:#fff; border:none;
+    border-radius:8px; font-size:15px; font-weight:600; font-family:inherit;
+    cursor:pointer; margin-top:8px; transition:background .2s,transform .1s; letter-spacing:.4px;
+  }
+  .btn-primary:hover { background:#f40612; }
+  .btn-primary:active { transform:scale(.98); }
+  .login-footer { text-align:center; font-size:13px; color:var(--muted); margin-top:20px; }
+  .login-footer span { color:#fff; cursor:pointer; text-decoration:underline; }
+
+  /* NAVBAR */
+  .navbar {
+    display:flex; align-items:center; gap:32px; padding:0 48px;
+    height:var(--navbar-h); position:fixed; width:100%; top:0; z-index:200; transition:background .4s;
+  }
+  .navbar.scrolled { background:rgba(10,10,10,.97); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,.06); }
+  .logo { font-family:'Bebas Neue',sans-serif; font-size:34px; color:var(--red); letter-spacing:2px; flex-shrink:0; }
+  .nav-links { display:flex; list-style:none; gap:24px; }
+  .nav-links li { font-size:14px; font-weight:500; color:#ccc; cursor:pointer; transition:color .2s; position:relative; padding-bottom:3px; }
+  .nav-links li::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:var(--red); transition:width .25s; }
+  .nav-links li:hover { color:#fff; }
+  .nav-links li:hover::after { width:100%; }
+  .nav-links li.active { color:#fff; }
+  .nav-links li.active::after { width:100%; }
+  .nav-right { margin-left:auto; display:flex; align-items:center; gap:16px; }
+  .search-wrap {
+    display:flex; align-items:center; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.14); border-radius:8px; overflow:hidden; transition:background .2s,border .2s;
+  }
+  .search-wrap:focus-within { background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.3); }
+  .search-icon { padding:0 10px; color:var(--muted); font-size:15px; }
+  .search-wrap input { background:transparent; border:none; outline:none; color:#fff; font-size:13px; font-family:inherit; padding:8px 12px 8px 0; width:180px; }
+  .search-wrap input::placeholder { color:var(--muted); }
+  .avatar { width:34px; height:34px; border-radius:6px; background:var(--red); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; cursor:pointer; flex-shrink:0; }
+
+  /* HERO */
+  .hero { height:100vh; min-height:600px; position:relative; display:flex; align-items:flex-end; padding:0 64px 100px; overflow:hidden; }
+  .hero-bg { position:absolute; inset:0; background:url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1800") center/cover no-repeat; animation:heroZoom 20s ease-in-out infinite alternate; }
+  @keyframes heroZoom { from{transform:scale(1)} to{transform:scale(1.06)} }
+  .hero-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(10,10,10,1) 0%,rgba(10,10,10,.7) 35%,rgba(10,10,10,.1) 70%,transparent 100%); }
+  .hero-content { position:relative; max-width:560px; animation:fadeUp .8s .2s ease both; }
+  .hero-badge { display:inline-flex; align-items:center; gap:6px; background:var(--red); color:#fff; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:5px 12px; border-radius:4px; margin-bottom:18px; }
+  .hero-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(52px,7vw,84px); line-height:.95; letter-spacing:1px; margin-bottom:18px; text-shadow:0 4px 32px rgba(0,0,0,.6); }
+  .hero-meta { display:flex; align-items:center; gap:16px; font-size:13px; color:var(--muted); margin-bottom:16px; }
+  .hero-rating { color:var(--gold); font-weight:700; font-size:14px; }
+  .hero-desc { font-size:14px; line-height:1.65; color:#ccc; margin-bottom:28px; max-width:440px; }
+  .hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn-play { display:flex; align-items:center; gap:10px; padding:13px 28px; background:#fff; color:#000; border:none; border-radius:8px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; transition:background .2s,transform .1s; }
+  .btn-play:hover { background:#e5e5e5; }
+  .btn-play:active { transform:scale(.97); }
+  .btn-info { display:flex; align-items:center; gap:10px; padding:13px 24px; background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:8px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; backdrop-filter:blur(6px); transition:background .2s,transform .1s; }
+  .btn-info:hover { background:rgba(255,255,255,.22); }
+
+  /* SECTIONS */
+  .section { padding:12px 48px 36px; }
+  .section-header { display:flex; align-items:baseline; gap:16px; margin-bottom:16px; }
+  .section-title { font-size:19px; font-weight:700; letter-spacing:.2px; }
+  .section-more { font-size:12px; color:var(--red); cursor:pointer; font-weight:600; letter-spacing:.5px; text-transform:uppercase; transition:opacity .2s; }
+  .section-more:hover { opacity:.7; }
+  .row { display:flex; gap:12px; overflow-x:auto; padding-bottom:12px; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+
+  /* CARD */
+  .card { min-width:180px; flex-shrink:0; cursor:pointer; scroll-snap-align:start; position:relative; border-radius:8px; overflow:hidden; transition:transform .3s cubic-bezier(.25,.46,.45,.94); }
+  .card:hover { transform:scale(1.07); z-index:10; }
+  .card img { width:100%; height:270px; object-fit:cover; display:block; }
+  .card-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%); opacity:0; transition:opacity .3s; display:flex; flex-direction:column; justify-content:flex-end; padding:14px; }
+  .card:hover .card-overlay { opacity:1; }
+  .card-title { font-size:13px; font-weight:600; margin-bottom:5px; }
+
+  /* RATING BADGE ON CARD */
+  .card-rating {
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:11px; font-weight:700; color:var(--gold);
+    margin-bottom:7px;
+  }
+  .card-rating span { color:var(--muted); font-weight:400; font-size:10px; }
+
+  .card-actions { display:flex; gap:8px; }
+  .card-btn { width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; transition:transform .2s,background .2s; }
+  .card-btn:hover { transform:scale(1.15); }
+  .card-btn.play { background:#fff; color:#000; }
+  .card-btn.add { background:rgba(255,255,255,.2); color:#fff; }
+
+  /* STATIC RATING CHIP (bottom-left always visible) */
+  .card-rating-chip {
+    position:absolute; top:8px; left:8px;
+    background:rgba(0,0,0,.72); backdrop-filter:blur(4px);
+    border:1px solid rgba(245,197,24,.4);
+    color:var(--gold); font-size:11px; font-weight:700;
+    padding:3px 8px; border-radius:99px;
+    display:flex; align-items:center; gap:3px;
+    pointer-events:none;
+  }
+
+  /* CONTINUE WATCHING */
+  .card-watch { min-width:240px; flex-shrink:0; cursor:pointer; border-radius:10px; overflow:hidden; position:relative; scroll-snap-align:start; transition:transform .3s cubic-bezier(.25,.46,.45,.94); }
+  .card-watch:hover { transform:scale(1.05); z-index:10; }
+  .card-watch img { width:100%; height:136px; object-fit:cover; display:block; }
+  .card-watch-bar { position:absolute; bottom:42px; left:0; right:0; height:3px; background:rgba(255,255,255,.2); }
+  .card-watch-progress { height:100%; background:var(--red); border-radius:99px; }
+  .card-watch-info { background:var(--surface2); padding:8px 12px 10px; display:flex; justify-content:space-between; align-items:center; }
+  .card-watch-title { font-size:12px; font-weight:600; color:#ddd; }
+  .card-watch-ep { font-size:11px; color:var(--muted); }
+  .card-watch-resume { width:28px; height:28px; border-radius:50%; background:var(--red); border:none; color:#fff; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .2s,background .2s; }
+  .card-watch-resume:hover { background:#f40612; transform:scale(1.15); }
+
+  /* GENRE TILES */
+  .genre-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; padding-top:10px; }
+  .genre-tile { height:100px; border-radius:10px; overflow:hidden; position:relative; cursor:pointer; transition:transform .3s; }
+  .genre-tile:hover { transform:scale(1.04); }
+  .genre-tile img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
+  .genre-tile:hover img { transform:scale(1.08); }
+  .genre-tile-overlay { position:absolute; inset:0; display:flex; align-items:flex-end; padding:12px; background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 60%); }
+  .genre-tile-label { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1px; text-shadow:0 2px 8px rgba(0,0,0,.8); }
+
+  /* SPOTLIGHT */
+  .spotlight { margin:0 48px 36px; height:220px; border-radius:16px; overflow:hidden; position:relative; cursor:pointer; transition:transform .3s; }
+  .spotlight:hover { transform:scale(1.01); }
+  .spotlight img { width:100%; height:100%; object-fit:cover; object-position:center 30%; display:block; }
+  .spotlight-overlay { position:absolute; inset:0; background:linear-gradient(to right,rgba(0,0,0,.85) 0%,rgba(0,0,0,.3) 60%,transparent 100%); display:flex; align-items:center; padding:0 40px; }
+  .spotlight-tag { font-size:11px; font-weight:700; color:var(--gold); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; }
+  .spotlight-title { font-family:'Bebas Neue',sans-serif; font-size:40px; line-height:1; letter-spacing:1px; margin-bottom:10px; }
+  .spotlight-sub { font-size:13px; color:#bbb; margin-bottom:16px; }
+  .spotlight-btn { padding:9px 20px; background:var(--red); color:#fff; border:none; border-radius:6px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; transition:background .2s; }
+  .spotlight-btn:hover { background:#f40612; }
+
+  /* NO RESULTS */
+  #noResults { display:none; text-align:center; padding:80px 40px; color:var(--muted); }
+  #noResults .nr-icon { font-size:48px; margin-bottom:16px; }
+  #noResults h3 { font-size:20px; color:#fff; margin-bottom:8px; }
+  #noResults p { font-size:14px; }
+
+  /* ══════════════════════════════
+     ENHANCED MODAL
+  ══════════════════════════════ */
+  .modal {
+    position:fixed; inset:0; background:rgba(0,0,0,.88);
+    z-index:999; display:none; justify-content:center; align-items:center;
+    padding:20px; animation:fadeIn .25s ease;
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal.open { display:flex; }
+
+  .modal-inner {
+    position:relative; width:min(900px,92vw); max-height:90vh;
+    background:var(--surface); border-radius:16px; overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);
+    animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both;
+    display:flex; flex-direction:column;
+  }
+  @keyframes popIn { from{transform:scale(.88);opacity:0} to{transform:scale(1);opacity:1} }
+
+  /* Modal hero banner area */
+  .modal-banner {
+    position:relative; height:340px; flex-shrink:0; overflow:hidden;
+  }
+  .modal-banner img {
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform .4s;
+  }
+  .modal-banner-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to top,rgba(20,20,20,1) 0%,rgba(20,20,20,.4) 50%,transparent 100%);
+  }
+  .modal-banner-top {
+    position:absolute; top:0; left:0; right:0;
+    padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .modal-close-btn {
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(0,0,0,.75); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.2); color:#fff;
+    font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background .2s,transform .2s; flex-shrink:0;
+  }
+  .modal-close-btn:hover { background:var(--red); transform:scale(1.1); }
+
+  .modal-banner-bottom {
+    position:absolute; bottom:0; left:0; right:0; padding:20px 24px;
+  }
+  .modal-genre-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .genre-tag {
+    padding:4px 10px; border-radius:4px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+    font-size:11px; font-weight:600; color:#ddd; letter-spacing:.5px;
+  }
+  .modal-title-big {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(28px,4vw,46px); letter-spacing:1px; line-height:1;
+    text-shadow:0 2px 16px rgba(0,0,0,.8); margin-bottom:10px;
+  }
+  .modal-meta-row {
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    font-size:13px; color:var(--muted);
+  }
+  .modal-stars {
+    display:flex; gap:2px; align-items:center;
+  }
+  .star { font-size:13px; }
+  .star.filled { color:var(--gold); }
+  .star.half { color:var(--gold); opacity:.6; }
+  .star.empty { color:#444; }
+  .modal-score {
+    color:var(--gold); font-weight:800; font-size:15px; margin-left:2px;
+  }
+  .modal-score-count { color:var(--muted); font-size:11px; }
+  .modal-year, .modal-duration, .modal-pg { color:var(--muted); font-size:13px; }
+  .modal-pg-badge {
+    padding:2px 7px; border:1px solid rgba(255,255,255,.3);
+    border-radius:4px; font-size:11px; font-weight:700; color:#aaa;
+  }
+
+  /* Modal body */
+  .modal-body {
+    padding:0 24px 24px;
+    overflow-y:auto;
+    flex:1;
+  }
+  .modal-body::-webkit-scrollbar { width:4px; }
+  .modal-body::-webkit-scrollbar-thumb { background:#333; border-radius:99px; }
+
+  /* Tab bar */
+  .modal-tabs {
+    display:flex; gap:0; border-bottom:1px solid rgba(255,255,255,.1);
+    margin-bottom:20px; padding-top:4px;
+  }
+  .modal-tab {
+    padding:12px 20px; font-size:13px; font-weight:600; color:var(--muted);
+    cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;
+    transition:color .2s,border-color .2s;
+  }
+  .modal-tab:hover { color:#fff; }
+  .modal-tab.active { color:#fff; border-bottom-color:var(--red); }
+
+  /* Tab panels */
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; animation:fadeUp .3s ease both; }
+
+  /* Description tab */
+  .modal-desc-text {
+    font-size:14px; line-height:1.75; color:#bbb; margin-bottom:20px;
+  }
+  .modal-detail-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:16px; margin-bottom:20px;
+  }
+  .detail-item { }
+  .detail-label { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .detail-value { font-size:14px; color:#ddd; font-weight:500; }
+
+  /* Trailer tab */
+  .trailer-wrap {
+    position:relative; padding-bottom:56.25%; height:0; border-radius:10px; overflow:hidden;
+    background:#000;
+  }
+  .trailer-wrap iframe {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    border:none;
+  }
+  .trailer-placeholder {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:12px;
+    background:linear-gradient(135deg,#1a1a2e,#16213e);
+    color:var(--muted); font-size:14px;
+  }
+  .trailer-placeholder .play-icon {
+    width:64px; height:64px; border-radius:50%;
+    background:rgba(229,9,20,.2); border:2px solid rgba(229,9,20,.5);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:var(--red);
+  }
+
+  /* Watch tab */
+  .watch-video-wrap {
+    border-radius:10px; overflow:hidden; background:#000; margin-bottom:16px;
+  }
+  .watch-video-wrap video { width:100%; display:block; max-height:400px; }
+  .watch-note { font-size:12px; color:var(--muted); text-align:center; padding:8px; }
+
+  /* Action buttons row */
+  .modal-action-row {
+    display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+  }
+  .mab { display:flex; align-items:center; gap:8px; padding:11px 22px; border-radius:8px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; transition:all .2s; border:none; }
+  .mab-play { background:#fff; color:#000; }
+  .mab-play:hover { background:#e5e5e5; transform:scale(1.02); }
+  .mab-trailer { background:rgba(229,9,20,.15); color:var(--red); border:1px solid rgba(229,9,20,.4); }
+  .mab-trailer:hover { background:rgba(229,9,20,.25); }
+  .mab-add { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.2); }
+  .mab-add:hover { background:rgba(255,255,255,.14); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:32px; right:32px; background:var(--surface2); border:1px solid rgba(255,255,255,.1); border-left:3px solid var(--red); padding:14px 20px; border-radius:8px; font-size:14px; z-index:9999; transform:translateY(80px); opacity:0; transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s; pointer-events:none; }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* FOOTER */
+  footer { padding:40px 48px 32px; border-top:1px solid rgba(255,255,255,.06); margin-top:20px; }
+  .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--red); letter-spacing:2px; margin-bottom:24px; }
+  .footer-links { display:flex; flex-wrap:wrap; gap:12px 32px; margin-bottom:24px; }
+  .footer-links a { font-size:13px; color:var(--muted); text-decoration:none; transition:color .2s; }
+  .footer-links a:hover { color:#fff; }
+  .footer-copy { font-size:12px; color:#555; }
+
+  #site { display:none; }
+
+  @media(max-width:640px) {
+    .navbar { padding:0 20px; gap:16px; }
+    .nav-links { display:none; }
+    .hero { padding:0 24px 80px; }
+    .section { padding:12px 20px 28px; }
+    .card { min-width:130px; }
+    .card img { height:195px; }
+    .login-box { width:90vw; padding:36px 28px; }
+    .spotlight { margin:0 20px 28px; height:160px; }
+    .spotlight-title { font-size:28px; }
+    .genre-grid { grid-template-columns:repeat(2,1fr); }
+    .modal-banner { height:220px; }
+    .modal-tabs { overflow-x:auto; }
+    .modal-detail-grid { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-bg"></div>
+  <div class="login-box">
+    <div class="login-logo">BINGE BOX</div>
+    <h2>Sign In</h2>
+    <div class="field"><input type="email" id="emailInput" placeholder="Email address" autocomplete="email"></div>
+    <div class="field"><input type="password" id="passInput" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn-primary" onclick="login()">Sign In</button>
+    <p class="login-footer">New to BingeBox? <span onclick="showToast('Sign‑up coming soon!')">Create an account</span></p>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="site">
+
+  <nav class="navbar" id="navbar">
+    <div class="logo">BINGE BOX</div>
+    <ul class="nav-links">
+      <li class="active" onclick="goToSection('hero',this)">Home</li>
+      <li onclick="goToSection('moviesSection',this)">Movies</li>
+      <li onclick="goToSection('seriesSection',this)">Series</li>
+      <li onclick="goToSection('watchSection',this)">My List</li>
+    </ul>
+    <div class="nav-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search titles…" oninput="searchMovies(this.value)" id="searchInput">
+      </div>
+      <div class="avatar" title="Profile">U</div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Trending #1</div>
+      <h1 class="hero-title">Unlimited<br>Cinema</h1>
+      <div class="hero-meta">
+        <span class="hero-rating">★ 9.2</span>
+        <span>2024</span><span>2h 29m</span><span>Action · Drama</span>
+      </div>
+      <p class="hero-desc">A riveting journey through the cosmos and the human spirit — where every frame is a masterpiece and every moment unforgettable.</p>
+      <div class="hero-actions">
+        <button class="btn-play" onclick="openModal('Inception')">▶ Play Now</button>
+        <button class="btn-info" onclick="openModal('Interstellar')">ℹ More Info</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Continue Watching -->
+  <div class="section" id="watchSection">
+    <div class="section-header">
+      <h2 class="section-title">▶ Continue Watching</h2>
+      <span class="section-more">See all →</span>
+    </div>
+    <div class="row" id="watchRow">
+      <div class="card-watch" onclick="openModal('Squid Game')">
+        <img src="squid game.jpg" alt="Squid Game" loading="lazy">
+        <div class="card-watch-bar"><div class="card-watch-progress" style="width:65%"></div></div>
+        <div class="card-watch-info">
+          <div><div class="card-watch-title">Squid Game</div><div class="card-watch-ep">S2 · Ep 4</div></div>
+          <button class="card-watch-resume">▶</button>
+        </div>
+      </div>
+      <div class="card-watch" onclick="openModal('Interstellar')">
+        <img src="Interstellar.jpg" alt="Interstellar" loading="lazy">
+        <div class="card-watch-bar"><div class="card-watch-progress" style="width:30%"></div></div>
+        <div class="card-watch-info">
+          <div><div class="card-watch-title">Interstellar</div><div class="card-watch-ep">1h 12m left</div></div>
+          <button class="card-watch-resume">▶</button>
+        </div>
+      </div>
+      <div class="card-watch" onclick="openModal('Demon Slayer')">
+        <img src="demon slayer.jpg" alt="Demon Slayer" loading="lazy">
+        <div class="card-watch-bar"><div class="card-watch-progress" style="width:82%"></div></div>
+        <div class="card-watch-info">
+          <div><div class="card-watch-title">Demon Slayer</div><div class="card-watch-ep">S4 · Ep 7</div></div>
+          <button class="card-watch-resume">▶</button>
+        </div>
+      </div>
+      <div class="card-watch" onclick="openModal('Inception')">
+        <img src="Inception.jpg" alt="Inception" loading="lazy">
+        <div class="card-watch-bar"><div class="card-watch-progress" style="width:55%"></div></div>
+        <div class="card-watch-info">
+          <div><div class="card-watch-title">Inception</div><div class="card-watch-ep">58m left</div></div>
+          <button class="card-watch-resume">▶</button>
+        </div>
+      </div>
+      <div class="card-watch" onclick="openModal('Bridgerton')">
+        <img src="Bridgerton.jpg" alt="Bridgerton" loading="lazy">
+        <div class="card-watch-bar"><div class="card-watch-progress" style="width:20%"></div></div>
+        <div class="card-watch-info">
+          <div><div class="card-watch-title">Bridgerton</div><div class="card-watch-ep">S3 · Ep 2</div></div>
+          <button class="card-watch-resume">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trending -->
+  <div class="section" id="trendingSection">
+    <div class="section-header">
+      <h2 class="section-title">🔥 Trending Now</h2>
+      <span class="section-more">See all →</span>
+    </div>
+    <div class="row" id="trendingRow">
+      <div class="card" onclick="openModal('Moana 2')">
+        <img src="Moana 2.jpg" alt="Moana 2" loading="lazy">
+        <div class="card-rating-chip">★ 7.2</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.2/10</span></div>
+          <span class="card-title">Moana 2</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Moana 2')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Deadpool & Wolverine')">
+        <img src="Deadpool & Wolverine.jpg" alt="Deadpool & Wolverine" loading="lazy">
+        <div class="card-rating-chip">★ 7.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.7/10</span></div>
+          <span class="card-title">Deadpool & Wolverine</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Deadpool & Wolverine')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Dune Part 2')">
+        <img src="Dune Part 2.jpg" alt="Dune Part 2" loading="lazy">
+        <div class="card-rating-chip">★ 8.5</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.5/10</span></div>
+          <span class="card-title">Dune: Part Two</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Dune: Part Two')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Captain America')">
+        <img src="Captain America.jpg" alt="Captain America" loading="lazy">
+        <div class="card-rating-chip">★ 6.4</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★☆☆ <span>6.4/10</span></div>
+          <span class="card-title">Captain America</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Captain America')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Venom')">
+        <img src="Venom.jpg" alt="Venom" loading="lazy">
+        <div class="card-rating-chip">★ 6.0</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★☆☆ <span>6.0/10</span></div>
+          <span class="card-title">Venom</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Venom')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('The Substance')">
+        <img src="The Substance.jpg" alt="The Substance" loading="lazy">
+        <div class="card-rating-chip">★ 7.4</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.4/10</span></div>
+          <span class="card-title">The Substance</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'The Substance')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Wicked')">
+        <img src="Wicked.jpg" alt="Wicked" loading="lazy">
+        <div class="card-rating-chip">★ 7.6</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.6/10</span></div>
+          <span class="card-title">Wicked</span>
+          <div class="card-actions">
+            <button class="card-btn play">▶</button>
+            <button class="card-btn add" onclick="addToList(event,'Wicked')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Movies -->
+  <div class="section" id="moviesSection">
+    <div class="section-header">
+      <h2 class="section-title">🎬 Popular Movies</h2>
+      <span class="section-more">See all →</span>
+    </div>
+    <div class="row" id="moviesRow">
+      <div class="card" onclick="openModal('Interstellar')">
+        <img src="Interstellar.jpg" alt="Interstellar" loading="lazy">
+        <div class="card-rating-chip">★ 8.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.7/10</span></div>
+          <span class="card-title">Interstellar</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Interstellar')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Avengers: Endgame')">
+        <img src="AvengersEndgame.jpg" alt="Avengers: Endgame" loading="lazy">
+        <div class="card-rating-chip">★ 8.4</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>8.4/10</span></div>
+          <span class="card-title">Avengers: Endgame</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Avengers: Endgame')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('The Dark Knight')">
+        <img src="The Dark Knight.jpg" alt="The Dark Knight" loading="lazy">
+        <div class="card-rating-chip">★ 9.0</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★★ <span>9.0/10</span></div>
+          <span class="card-title">The Dark Knight</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'The Dark Knight')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Inception')">
+        <img src="Inception.jpg" alt="Inception" loading="lazy">
+        <div class="card-rating-chip">★ 8.8</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.8/10</span></div>
+          <span class="card-title">Inception</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Inception')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Oppenheimer')">
+        <img src="Oppenheimer.jpg" alt="Oppenheimer" loading="lazy">
+        <div class="card-rating-chip">★ 8.3</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>8.3/10</span></div>
+          <span class="card-title">Oppenheimer</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Oppenheimer')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('The Godfather')">
+        <img src="Godfather.jpg" alt="The Godfather" loading="lazy">
+        <div class="card-rating-chip">★ 9.2</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★★ <span>9.2/10</span></div>
+          <span class="card-title">The Godfather</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'The Godfather')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Gladiator II')">
+        <img src="Gladiator II.jpg" alt="Gladiator II" loading="lazy">
+        <div class="card-rating-chip">★ 7.2</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.2/10</span></div>
+          <span class="card-title">Gladiator II</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Gladiator II')">+</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Series -->
+  <div class="section" id="seriesSection">
+    <div class="section-header">
+      <h2 class="section-title">📺 Popular Series</h2>
+      <span class="section-more">See all →</span>
+    </div>
+    <div class="row" id="seriesRow">
+      <div class="card" onclick="openModal('Queen of Tears')">
+        <img src="Queen of Tears.jpg" alt="Queen of Tears" loading="lazy">
+        <div class="card-rating-chip">★ 8.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.7/10</span></div>
+          <span class="card-title">Queen of Tears</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Queen of Tears')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Demon Slayer')">
+        <img src="demon slayer.jpg" alt="Demon Slayer" loading="lazy">
+        <div class="card-rating-chip">★ 8.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.7/10</span></div>
+          <span class="card-title">Demon Slayer</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Demon Slayer')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Dragon Ball Daima')">
+        <img src="Dragon Ball Daima.jpg" alt="Dragon Ball Daima" loading="lazy">
+        <div class="card-rating-chip">★ 7.9</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.9/10</span></div>
+          <span class="card-title">Dragon Ball Daima</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Dragon Ball Daima')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Bridgerton')">
+        <img src="Bridgerton.jpg" alt="Bridgerton" loading="lazy">
+        <div class="card-rating-chip">★ 7.3</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.3/10</span></div>
+          <span class="card-title">Bridgerton</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Bridgerton')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Squid Game')">
+        <img src="squid game.jpg" alt="Squid Game" loading="lazy">
+        <div class="card-rating-chip">★ 8.0</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>8.0/10</span></div>
+          <span class="card-title">Squid Game</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Squid Game')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Breaking Bad')">
+        <img src="Breaking Bad.jpg" alt="Breaking Bad" loading="lazy">
+        <div class="card-rating-chip">★ 9.5</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★★ <span>9.5/10</span></div>
+          <span class="card-title">Breaking Bad</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Breaking Bad')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('The Last of Us')">
+        <img src="The Last of Us.jpg" alt="The Last of Us" loading="lazy">
+        <div class="card-rating-chip">★ 8.8</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.8/10</span></div>
+          <span class="card-title">The Last of Us</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'The Last of Us')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Stranger Things')">
+        <img src="Stranger Things.jpg" alt="Stranger Things" loading="lazy">
+        <div class="card-rating-chip">★ 8.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★½ <span>8.7/10</span></div>
+          <span class="card-title">Stranger Things</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Stranger Things')">+</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight -->
+  <div class="spotlight" id="spotlightSection" onclick="openModal('Dune Part 2')">
+    <img src="Dune Part 2.jpg" alt="Space Epic" loading="lazy">
+    <div class="spotlight-overlay">
+      <div class="spotlight-content">
+        <div class="spotlight-tag">⭐ BingeBox Original</div>
+        <div class="spotlight-title">Dune: Part Two</div>
+        <div class="spotlight-sub">The greatest sci‑fi epic continues. Now streaming.</div>
+        <button class="spotlight-btn" onclick="event.stopPropagation();openModal('Dune Part 2')">▶ Watch Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Releases -->
+  <div class="section" id="newSection">
+    <div class="section-header">
+      <h2 class="section-title">🆕 New Releases</h2>
+      <span class="section-more">See all →</span>
+    </div>
+    <div class="row" id="newRow">
+      <div class="card" onclick="openModal('Nosferatu')">
+        <img src="Nosferatu.jpg" alt="Nosferatu" loading="lazy">
+        <div class="card-rating-chip">★ 7.4</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.4/10</span></div>
+          <span class="card-title">Nosferatu</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Nosferatu')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('A Complete Unknown')">
+        <img src="A Complete Unknown.jpg" alt="A Complete Unknown" loading="lazy">
+        <div class="card-rating-chip">★ 7.8</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.8/10</span></div>
+          <span class="card-title">A Complete Unknown</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'A Complete Unknown')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Conclave')">
+        <img src="Conclave.jpg" alt="Conclave" loading="lazy">
+        <div class="card-rating-chip">★ 7.7</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.7/10</span></div>
+          <span class="card-title">Conclave</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Conclave')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Anora')">
+        <img src="Anora.jpg" alt="Anora" loading="lazy">
+        <div class="card-rating-chip">★ 7.9</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.9/10</span></div>
+          <span class="card-title">Anora</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Anora')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('September 5')">
+        <img src="September 5.jpg" alt="September 5" loading="lazy">
+        <div class="card-rating-chip">★ 7.6</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.6/10</span></div>
+          <span class="card-title">September 5</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'September 5')">+</button></div>
+        </div>
+      </div>
+      <div class="card" onclick="openModal('Emilia Pérez')">
+        <img src="Emilia Pérez.jpg" alt="Emilia Pérez" loading="lazy">
+        <div class="card-rating-chip">★ 7.3</div>
+        <div class="card-overlay">
+          <div class="card-rating">★★★★☆ <span>7.3/10</span></div>
+          <span class="card-title">Emilia Pérez</span>
+          <div class="card-actions"><button class="card-btn play">▶</button><button class="card-btn add" onclick="addToList(event,'Emilia Pérez')">+</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse by Genre -->
+  <div class="section" id="genreSection">
+    <div class="section-header"><h2 class="section-title">🎭 Browse by Genre</h2></div>
+    <div class="genre-grid">
+      <div class="genre-tile" onclick="showToast('Browsing Action…')"><img src="https://i.pinimg.com/736x/e4/71/1e/e4711e46bea5264eaab661d643285ff6.jpg" alt="Action" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Action</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Comedy…')"><img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400" alt="Comedy" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Comedy</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Drama…')"><img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400" alt="Drama" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Drama</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Sci-Fi…')"><img src="https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=400" alt="Sci-Fi" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Sci‑Fi</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Horror…')"><img src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=400" alt="Horror" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Horror</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Romance…')"><img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400" alt="Romance" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Romance</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Thriller…')"><img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=400" alt="Thriller" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Thriller</span></div></div>
+      <div class="genre-tile" onclick="showToast('Browsing Animation…')"><img src="https://images.unsplash.com/photo-1561736778-92e52a7769ef?w=400" alt="Animation" loading="lazy"><div class="genre-tile-overlay"><span class="genre-tile-label">Animation</span></div></div>
+    </div>
+  </div>
+
+  <div id="noResults">
+    <div class="nr-icon">🎬</div>
+    <h3>No results found</h3>
+    <p>Try a different title or browse our categories above.</p>
+  </div>
+
+  <footer>
+    <div class="footer-logo">BINGE BOX</div>
+    <div class="footer-links">
+      <a href="#">Help Center</a><a href="#">Terms of Use</a>
+      <a href="#">Privacy Policy</a><a href="#">Cookie Preferences</a>
+      <a href="#">Corporate Information</a>
+    </div>
+    <p class="footer-copy">© 2026 BingeBox Streaming Platform. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- ════════ ENHANCED MODAL ════════ -->
+<div class="modal" id="videoModal" onclick="handleModalClick(event)">
+  <div class="modal-inner">
+
+    <!-- Banner with poster -->
+    <div class="modal-banner" id="modalBanner">
+      <img id="modalPoster" src="" alt="">
+      <div class="modal-banner-overlay"></div>
+      <div class="modal-banner-top">
+        <div></div>
+        <button class="modal-close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-banner-bottom">
+        <div class="modal-genre-tags" id="modalGenreTags"></div>
+        <div class="modal-title-big" id="modalTitleBig">Title</div>
+        <div class="modal-meta-row">
+          <div class="modal-stars" id="modalStars"></div>
+          <span class="modal-score" id="modalScore"></span>
+          <span class="modal-score-count" id="modalScoreCount"></span>
+          <span class="modal-year" id="modalYear"></span>
+          <span class="modal-duration" id="modalDuration"></span>
+          <span class="modal-pg-badge" id="modalPG"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="padding:16px 24px 0;">
+      <div class="modal-action-row">
+        <button class="mab mab-play" onclick="switchTab('watch')">▶ Play Movie</button>
+        <button class="mab mab-trailer" onclick="switchTab('trailer')">🎬 Watch Trailer</button>
+        <button class="mab mab-add" id="modalAddBtn" onclick="modalAddToList()">+ My List</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="padding:0 24px;">
+      <div class="modal-tabs">
+        <div class="modal-tab active" data-tab="info" onclick="switchTab('info')">Overview</div>
+        <div class="modal-tab" data-tab="trailer" onclick="switchTab('trailer')">Trailer</div>
+        <div class="modal-tab" data-tab="watch" onclick="switchTab('watch')">Watch</div>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <!-- INFO TAB -->
+      <div class="tab-panel active" id="tab-info">
+        <p class="modal-desc-text" id="modalDesc">Loading description…</p>
+        <div class="modal-detail-grid" id="modalDetailGrid"></div>
+      </div>
+
+      <!-- TRAILER TAB -->
+      <div class="tab-panel" id="tab-trailer">
+        <div class="trailer-wrap">
+          <iframe id="trailerFrame" src="" allow="autoplay; encrypted-media" allowfullscreen title="Trailer"></iframe>
+        </div>
+      </div>
+
+      <!-- WATCH TAB -->
+      <div class="tab-panel" id="tab-watch">
+        <div class="watch-video-wrap">
+          <video id="videoPlayer" controls>
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p class="watch-note">🎬 Demo playback — full streaming available with a BingeBox Premium subscription.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   MOVIE DATABASE
+═══════════════════════════════════════ */
+const MOVIES = {
+  'Inception': {
+    title: 'Inception',
+    year: '2010', duration: '2h 28m', pg: 'PG-13',
+    rating: 8.8, votes: '2.4M',
+    genres: ['Sci-Fi', 'Action', 'Thriller'],
+    director: 'Christopher Nolan',
+    cast: 'Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page',
+    desc: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O. A mind-bending masterpiece that blurs the line between reality and dreams across multiple layers of consciousness.',
+    trailer: 'https://www.youtube.com/embed/YoHD9XEInc0?autoplay=1',
+    poster: 'Inception.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Interstellar': {
+    title: 'Interstellar',
+    year: '2014', duration: '2h 49m', pg: 'PG-13',
+    rating: 8.7, votes: '2.1M',
+    genres: ['Sci-Fi', 'Drama', 'Adventure'],
+    director: 'Christopher Nolan',
+    cast: 'Matthew McConaughey, Anne Hathaway, Jessica Chastain',
+    desc: 'When Earth becomes uninhabitable, a team of astronauts travels through a wormhole near Saturn in search of a new home for humanity. A visually stunning and emotionally devastating journey through space, time, and the unbreakable bond between a father and daughter.',
+    trailer: 'https://www.youtube.com/embed/zSWdZVtXT7E?autoplay=1',
+    poster: 'Interstellar.jpg',
+    language: 'English', country: 'USA / UK'
+  },
+  'The Dark Knight': {
+    title: 'The Dark Knight',
+    year: '2008', duration: '2h 32m', pg: 'PG-13',
+    rating: 9.0, votes: '2.8M',
+    genres: ['Action', 'Crime', 'Drama'],
+    director: 'Christopher Nolan',
+    cast: 'Christian Bale, Heath Ledger, Aaron Eckhart',
+    desc: 'When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice. Heath Ledger\'s Joker remains one of cinema\'s most iconic villain performances.',
+    trailer: 'https://www.youtube.com/embed/EXeTwQWrcwY?autoplay=1',
+    poster: 'The Dark Knight.jpg',
+    language: 'English', country: 'USA / UK'
+  },
+  'Oppenheimer': {
+    title: 'Oppenheimer',
+    year: '2023', duration: '3h 0m', pg: 'R',
+    rating: 8.3, votes: '1.1M',
+    genres: ['Biography', 'Drama', 'History'],
+    director: 'Christopher Nolan',
+    cast: 'Cillian Murphy, Emily Blunt, Robert Downey Jr.',
+    desc: 'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II. A monumental cinematic achievement that wrestles with the moral weight of scientific discovery and its devastating consequences.',
+    trailer: 'https://www.youtube.com/embed/uYPbbksJxIg?autoplay=1',
+    poster: 'Oppenheimer.jpg',
+    language: 'English', country: 'USA / UK'
+  },
+  'The Godfather': {
+    title: 'The Godfather',
+    year: '1972', duration: '2h 55m', pg: 'R',
+    rating: 9.2, votes: '2.0M',
+    genres: ['Crime', 'Drama'],
+    director: 'Francis Ford Coppola',
+    cast: 'Marlon Brando, Al Pacino, James Caan',
+    desc: 'The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son. Widely considered the greatest film ever made, The Godfather is a sweeping saga of power, loyalty, and the dark heart of the American dream.',
+    trailer: 'https://www.youtube.com/embed/sY1S34973zA?autoplay=1',
+    poster: 'Godfather.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Avengers: Endgame': {
+    title: 'Avengers: Endgame',
+    year: '2019', duration: '3h 1m', pg: 'PG-13',
+    rating: 8.4, votes: '1.3M',
+    genres: ['Action', 'Adventure', 'Sci-Fi'],
+    director: 'Anthony & Joe Russo',
+    cast: 'Robert Downey Jr., Chris Evans, Mark Ruffalo',
+    desc: 'After the devastating events of Infinity War, the Avengers assemble once more to reverse Thanos\'s actions and restore balance to the universe. An emotional, record-breaking finale to over a decade of Marvel storytelling that delivered one of cinema\'s most epic battle sequences.',
+    trailer: 'https://www.youtube.com/embed/TcMBFSGVi1c?autoplay=1',
+    poster: 'AvengersEndgame.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Gladiator II': {
+    title: 'Gladiator II',
+    year: '2024', duration: '2h 28m', pg: 'R',
+    rating: 7.2, votes: '280K',
+    genres: ['Action', 'Adventure', 'Drama'],
+    director: 'Ridley Scott',
+    cast: 'Paul Mescal, Pedro Pascal, Denzel Washington',
+    desc: 'Years after witnessing the death of the revered hero Maximus, Lucius is forced to enter the Colosseum after his home is conquered by the tyrannical Emperors who now lead Rome. A visually spectacular sequel that recaptures the epic grandeur of the original.',
+    trailer: 'https://www.youtube.com/embed/nPJqQhCkWNI?autoplay=1',
+    poster: 'Gladiator II.jpg',
+    language: 'English', country: 'USA / UK'
+  },
+  'Dune Part 2': {
+    title: 'Dune: Part Two',
+    year: '2024', duration: '2h 46m', pg: 'PG-13',
+    rating: 8.5, votes: '620K',
+    genres: ['Sci-Fi', 'Adventure', 'Drama'],
+    director: 'Denis Villeneuve',
+    cast: 'Timothée Chalamet, Zendaya, Rebecca Ferguson',
+    desc: 'Paul Atreides unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. A breathtaking continuation of the greatest sci-fi saga of this generation — hauntingly beautiful and terrifyingly prophetic.',
+    trailer: 'https://www.youtube.com/embed/Way9Dexny3w?autoplay=1',
+    poster: 'Dune Part 2.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Moana 2': {
+    title: 'Moana 2',
+    year: '2024', duration: '1h 40m', pg: 'PG',
+    rating: 7.2, votes: '190K',
+    genres: ['Animation', 'Adventure', 'Family'],
+    director: 'David Derrick Jr.',
+    cast: 'Auli\'i Cravalho, Dwayne Johnson, Alan Tudyk',
+    desc: 'Moana embarks on a new voyage to the far seas of Oceania, journeying alongside a crew of unlikely sailors. After receiving an unexpected call from her wayfinding ancestors, Moana must travel to the far seas of Oceania to deliver a message that changes everything.',
+    trailer: 'https://www.youtube.com/embed/6dSS--eVH80?autoplay=1',
+    poster: 'Moana 2.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Deadpool & Wolverine': {
+    title: 'Deadpool & Wolverine',
+    year: '2024', duration: '2h 7m', pg: 'R',
+    rating: 7.7, votes: '520K',
+    genres: ['Action', 'Comedy', 'Superhero'],
+    director: 'Shawn Levy',
+    cast: 'Ryan Reynolds, Hugh Jackman, Emma Corrin',
+    desc: 'Deadpool is recruited by the Time Variance Authority and must partner with a reluctant Wolverine to save their universe from extinction. The MCU debut of the Merc with a Mouth is a riotous, self-aware comedy packed with Marvel cameos and genuine emotional weight.',
+    trailer: 'https://www.youtube.com/embed/73_1biulkYk?autoplay=1',
+    poster: 'Deadpool & Wolverine.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Captain America': {
+    title: 'Captain America: Brave New World',
+    year: '2025', duration: '1h 58m', pg: 'PG-13',
+    rating: 6.4, votes: '130K',
+    genres: ['Action', 'Superhero', 'Thriller'],
+    director: 'Julius Onah',
+    cast: 'Anthony Mackie, Harrison Ford, Danny Ramirez',
+    desc: 'Sam Wilson steps fully into the role of Captain America and finds himself in the middle of an international incident involving the new President of the United States. A politically charged MCU thriller that dares to ask what it means to be a symbol in a fractured world.',
+    trailer: 'https://www.youtube.com/embed/xSMGGWLGDUg?autoplay=1',
+    poster: 'Captain America.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Venom': {
+    title: 'Venom: The Last Dance',
+    year: '2024', duration: '1h 49m', pg: 'PG-13',
+    rating: 6.0, votes: '105K',
+    genres: ['Action', 'Sci-Fi', 'Superhero'],
+    director: 'Kelly Marcel',
+    cast: 'Tom Hardy, Chiwetel Ejiofor, Juno Temple',
+    desc: 'Eddie Brock and Venom are on the run, hunted by both sides, forced to make a devastating decision that will bring the curtain down on their lives. A wild, gonzo finale that gives one of Marvel\'s most charismatic duos a bittersweet sendoff.',
+    trailer: 'https://www.youtube.com/embed/uYPbbksJxIg?autoplay=1',
+    poster: 'Venom.jpg',
+    language: 'English', country: 'USA'
+  },
+  'The Substance': {
+    title: 'The Substance',
+    year: '2024', duration: '2h 20m', pg: 'R',
+    rating: 7.4, votes: '240K',
+    genres: ['Horror', 'Sci-Fi', 'Drama'],
+    director: 'Coralie Fargeat',
+    cast: 'Demi Moore, Margaret Qualley, Dennis Quaid',
+    desc: 'A fading celebrity uses a black market drug to generate a younger, better version of herself. A viscerally horrifying body-horror allegory about beauty standards, aging, and the monstrous price we pay to be seen — brutally stylish and impossible to forget.',
+    trailer: 'https://www.youtube.com/embed/XFLnMNPAFG4?autoplay=1',
+    poster: 'The Substance.jpg',
+    language: 'English', country: 'France / UK / USA'
+  },
+  'Wicked': {
+    title: 'Wicked',
+    year: '2024', duration: '2h 40m', pg: 'PG',
+    rating: 7.6, votes: '215K',
+    genres: ['Musical', 'Fantasy', 'Drama'],
+    director: 'Jon M. Chu',
+    cast: 'Cynthia Erivo, Ariana Grande, Jeff Goldblum',
+    desc: 'The untold story of the witches of Oz: the unlikely friendship between Elphaba, who will become the Wicked Witch of the West, and Glinda, before she became the Good Witch. A dazzling, sumptuous musical spectacle that redefines what the modern film musical can be.',
+    trailer: 'https://www.youtube.com/embed/6COmYeLsz4c?autoplay=1',
+    poster: 'Wicked.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Squid Game': {
+    title: 'Squid Game',
+    year: '2021–2025', duration: '2 Seasons', pg: 'TV-MA',
+    rating: 8.0, votes: '780K',
+    genres: ['Thriller', 'Drama', 'Korean'],
+    director: 'Hwang Dong-hyuk',
+    cast: 'Lee Jung-jae, Park Hae-soo, Wi Ha-jun',
+    desc: 'Hundreds of cash-strapped contestants accept a strange invitation to compete in children\'s games. Inside, a tempting prize awaits with deadly high stakes. A global phenomenon that exploded onto screens as Netflix\'s most-watched series of all time, blending class commentary with pulse-pounding survival horror.',
+    trailer: 'https://www.youtube.com/embed/oqxAJKy0ii4?autoplay=1',
+    poster: 'squid game.jpg',
+    language: 'Korean', country: 'South Korea'
+  },
+  'Breaking Bad': {
+    title: 'Breaking Bad',
+    year: '2008–2013', duration: '5 Seasons', pg: 'TV-MA',
+    rating: 9.5, votes: '2.2M',
+    genres: ['Drama', 'Crime', 'Thriller'],
+    director: 'Vince Gilligan',
+    cast: 'Bryan Cranston, Aaron Paul, Anna Gunn',
+    desc: 'A high school chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student in order to secure his family\'s future. Widely considered the greatest TV series ever made — a slow-burn transformation of a man into a monster.',
+    trailer: 'https://www.youtube.com/embed/HhesaQXLuRY?autoplay=1',
+    poster: 'Breaking Bad.jpg',
+    language: 'English', country: 'USA'
+  },
+  'The Last of Us': {
+    title: 'The Last of Us',
+    year: '2023–', duration: '2 Seasons', pg: 'TV-MA',
+    rating: 8.8, votes: '630K',
+    genres: ['Drama', 'Horror', 'Post-Apocalyptic'],
+    director: 'Craig Mazin, Neil Druckmann',
+    cast: 'Pedro Pascal, Bella Ramsey, Gabriel Luna',
+    desc: 'After a global pandemic destroys civilization, a hardened survivor takes charge of a 14-year-old girl who may be humanity\'s last hope. A devastating, deeply human story that transcends its genre roots to deliver some of the most emotionally wrenching television ever produced.',
+    trailer: 'https://www.youtube.com/embed/uLtkt8BonwM?autoplay=1',
+    poster: 'The Last of Us.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Stranger Things': {
+    title: 'Stranger Things',
+    year: '2016–2025', duration: '5 Seasons', pg: 'TV-14',
+    rating: 8.7, votes: '1.4M',
+    genres: ['Sci-Fi', 'Horror', 'Drama'],
+    director: 'The Duffer Brothers',
+    cast: 'Millie Bobby Brown, Finn Wolfhard, Winona Ryder',
+    desc: 'When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl. A love letter to 80s pop culture that somehow became one of the most beloved series of its generation.',
+    trailer: 'https://www.youtube.com/embed/b9EkMc79ZSU?autoplay=1',
+    poster: 'Stranger Things.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Demon Slayer': {
+    title: 'Demon Slayer',
+    year: '2019–', duration: '4 Seasons', pg: 'TV-14',
+    rating: 8.7, votes: '560K',
+    genres: ['Anime', 'Action', 'Fantasy'],
+    director: 'Haruo Sotozaki',
+    cast: 'Natsuki Hanae, Zach Aguilar, Abby Trott',
+    desc: 'A young man becomes a demon slayer after his family is slaughtered and his sister is turned into a demon. Featuring some of the most breathtaking animation ever produced for television, Demon Slayer is a generational shonen epic that redefined the anime industry.',
+    trailer: 'https://www.youtube.com/embed/VQGCKyvzIM4?autoplay=1',
+    poster: 'demon slayer.jpg',
+    language: 'Japanese', country: 'Japan'
+  },
+  'Bridgerton': {
+    title: 'Bridgerton',
+    year: '2020–', duration: '3 Seasons', pg: 'TV-MA',
+    rating: 7.3, votes: '210K',
+    genres: ['Romance', 'Drama', 'Period'],
+    director: 'Chris Van Dusen',
+    cast: 'Phoebe Dynevor, Regé-Jean Page, Jonathan Bailey',
+    desc: 'Wealthy, powerful, and elegant, the Bridgerton family is one of London\'s finest during the Regency era. As each sibling searches for love amidst fierce competition, a mysterious newsletter chronicling the ton\'s most juicy gossip keeps everyone on their toes.',
+    trailer: 'https://www.youtube.com/embed/gpv7ayf_tyE?autoplay=1',
+    poster: 'Bridgerton.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Queen of Tears': {
+    title: 'Queen of Tears',
+    year: '2024', duration: '1 Season', pg: 'TV-14',
+    rating: 8.7, votes: '95K',
+    genres: ['Romance', 'Drama', 'Korean'],
+    director: 'Jang Young-woo',
+    cast: 'Kim Soo-hyun, Kim Ji-won, Park Sung-hoon',
+    desc: 'A married couple on the verge of divorce find their love rekindled when the wife is diagnosed with a terminal illness. A sweeping, emotional Korean drama that masterfully balances humor, heartbreak, and the redemptive power of love in its most desperate hour.',
+    trailer: 'https://www.youtube.com/embed/I-zWSIIFhGs?autoplay=1',
+    poster: 'Queen of Tears.jpg',
+    language: 'Korean', country: 'South Korea'
+  },
+  'Dragon Ball Daima': {
+    title: 'Dragon Ball Daima',
+    year: '2024–', duration: '1 Season', pg: 'TV-PG',
+    rating: 7.9, votes: '55K',
+    genres: ['Anime', 'Action', 'Adventure'],
+    director: 'Yoshitaka Yashima',
+    cast: 'Masako Nozawa, Yūichi Nakamura, Hiroki Takahashi',
+    desc: 'Goku and his friends are turned into children by a mysterious demon realm wish and must venture into a treacherous new world to restore their bodies. Created by Akira Toriyama himself before his passing, Daima is a final love letter to one of anime\'s greatest legacies.',
+    trailer: 'https://www.youtube.com/embed/2Lb6VBpIFnI?autoplay=1',
+    poster: 'Dragon Ball Daima.jpg',
+    language: 'Japanese', country: 'Japan'
+  },
+  'Nosferatu': {
+    title: 'Nosferatu',
+    year: '2024', duration: '2h 12m', pg: 'R',
+    rating: 7.4, votes: '165K',
+    genres: ['Horror', 'Gothic', 'Drama'],
+    director: 'Robert Eggers',
+    cast: 'Bill Skarsgård, Lily-Rose Depp, Nicholas Hoult',
+    desc: 'A gothic tale of obsession between a haunted young woman and the terrifying vampire infatuated with her. Robert Eggers\' breathtakingly crafted reimagining of the classic vampire myth — a film drenched in shadow, dread, and suffocating beauty.',
+    trailer: 'https://www.youtube.com/embed/MOhVZpFxgJo?autoplay=1',
+    poster: 'Nosferatu.jpg',
+    language: 'English', country: 'USA'
+  },
+  'A Complete Unknown': {
+    title: 'A Complete Unknown',
+    year: '2024', duration: '2h 21m', pg: 'R',
+    rating: 7.8, votes: '145K',
+    genres: ['Biography', 'Music', 'Drama'],
+    director: 'James Mangold',
+    cast: 'Timothée Chalamet, Edward Norton, Monica Barbaro',
+    desc: 'The story of Bob Dylan\'s mercurial rise in New York City\'s early 1960s folk music scene and his controversial transformation from acoustic troubadour to electric rock star. Chalamet\'s transformative performance captures the restless genius of an era-defining American icon.',
+    trailer: 'https://www.youtube.com/embed/2x9BO_qIkAU?autoplay=1',
+    poster: 'A Complete Unknown.jpg',
+    language: 'English', country: 'USA'
+  },
+  'Conclave': {
+    title: 'Conclave',
+    year: '2024', duration: '2h 0m', pg: 'PG',
+    rating: 7.7, votes: '175K',
+    genres: ['Drama', 'Thriller', 'Mystery'],
+    director: 'Edward Berger',
+    cast: 'Ralph Fiennes, Stanley Tucci, Isabella Rossellini',
+    desc: 'A cardinal oversees the election of a new Pope, only to uncover a conspiracy that threatens to shake the foundations of the Catholic Church. A taut, elegantly crafted thriller that uses the Vatican\'s gilded halls as the backdrop for a gripping examination of faith and power.',
+    trailer: 'https://www.youtube.com/embed/GYdRHkWEqXE?autoplay=1',
+    poster: 'Conclave.jpg',
+    language: 'English', country: 'UK / USA'
+  },
+  'Anora': {
+    title: 'Anora',
+    year: '2024', duration: '2h 19m', pg: 'R',
+    rating: 7.9, votes: '135K',
+    genres: ['Romance', 'Comedy', 'Drama'],
+    director: 'Sean Baker',
+    cast: 'Yura Borisov, Mikey Madison, Yuriy Borisov',
+    desc: 'A young sex worker from Brooklyn impulsively marries the son of a Russian oligarch, only to watch her Cinderella fantasy shatter when his parents fly in to annul the union. Palme d\'Or winner that is tender, ferocious, and deeply alive — Sean Baker at the peak of his powers.',
+    trailer: 'https://www.youtube.com/embed/hJ1T7k_Qyec?autoplay=1',
+    poster: 'Anora.jpg',
+    language: 'English', country: 'USA'
+  },
+  'September 5': {
+    title: 'September 5',
+    year: '2024', duration: '1h 34m', pg: 'R',
+    rating: 7.6, votes: '48K',
+    genres: ['Drama', 'Historical', 'Thriller'],
+    director: 'Tim Fehlbaum',
+    cast: 'Peter Sarsgaard, Ben Chaplin, John Magaro',
+    desc: 'The untold story of the 1972 Munich Olympics massacre from the perspective of the ABC Sports broadcast team, who inadvertently became the first live news channel to cover a terrorist attack. A riveting, claustrophobic thriller that examines the birth of modern televised news.',
+    trailer: 'https://www.youtube.com/embed/P1iiNd6vqCQ?autoplay=1',
+    poster: 'September 5.jpg',
+    language: 'English', country: 'USA / Germany'
+  },
+  'Emilia Pérez': {
+    title: 'Emilia Pérez',
+    year: '2024', duration: '2h 12m', pg: 'R',
+    rating: 7.3, votes: '120K',
+    genres: ['Musical', 'Crime', 'Drama'],
+    director: 'Jacques Audiard',
+    cast: 'Karla Sofía Gascón, Zoe Saldaña, Selena Gomez',
+    desc: 'A lawyer helps a Mexican cartel boss secretly retire from his criminal empire by helping him transition into the woman he always wanted to be. A dazzlingly audacious crime musical that became the most nominated non-English film in Oscar history.',
+    trailer: 'https://www.youtube.com/embed/Hb4c7hKb6lk?autoplay=1',
+    poster: 'Emilia Pérez.jpg',
+    language: 'Spanish', country: 'France'
+  }
+};
+
+/* ═══════════════════════════════════════
+   RENDER STARS
+═══════════════════════════════════════ */
+function renderStars(rating) {
+  let html = '';
+  const full = Math.floor(rating / 2);
+  const half = (rating / 2 - full) >= 0.5 ? 1 : 0;
+  const empty = 5 - full - half;
+  for (let i = 0; i < full; i++)  html += '<span class="star filled">★</span>';
+  if (half)                         html += '<span class="star half">★</span>';
+  for (let i = 0; i < empty; i++) html += '<span class="star empty">★</span>';
+  return html;
+}
+
+/* ═══════════════════════════════════════
+   OPEN MODAL
+═══════════════════════════════════════ */
+let currentMovie = null;
+
+function openModal(key) {
+  // Try exact key first, then fuzzy match
+  let data = MOVIES[key];
+  if (!data) {
+    const k = Object.keys(MOVIES).find(k => k.toLowerCase() === key.toLowerCase());
+    data = k ? MOVIES[k] : null;
+  }
+  if (!data) {
+    // Fallback generic
+    data = {
+      title: key, year: '2024', duration: '—', pg: '—',
+      rating: 7.0, votes: '—',
+      genres: ['Movie'],
+      director: '—', cast: '—',
+      desc: 'An exciting title available on BingeBox. Click Play Movie to start watching.',
+      trailer: '', poster: '', language: 'English', country: '—'
+    };
+  }
+
+  currentMovie = data;
+
+  // Banner
+  document.getElementById('modalPoster').src = data.poster;
+  document.getElementById('modalPoster').alt = data.title;
+
+  // Genre tags
+  document.getElementById('modalGenreTags').innerHTML =
+    data.genres.map(g => `<span class="genre-tag">${g}</span>`).join('');
+
+  // Title
+  document.getElementById('modalTitleBig').textContent = data.title;
+
+  // Stars & score
+  document.getElementById('modalStars').innerHTML = renderStars(data.rating);
+  document.getElementById('modalScore').textContent = data.rating.toFixed(1);
+  document.getElementById('modalScoreCount').textContent = `(${data.votes} votes)`;
+  document.getElementById('modalYear').textContent = data.year;
+  document.getElementById('modalDuration').textContent = data.duration;
+  document.getElementById('modalPG').textContent = data.pg;
+
+  // Description
+  document.getElementById('modalDesc').textContent = data.desc;
+
+  // Detail grid
+  document.getElementById('modalDetailGrid').innerHTML = `
+    <div class="detail-item"><div class="detail-label">Director</div><div class="detail-value">${data.director}</div></div>
+    <div class="detail-item"><div class="detail-label">Cast</div><div class="detail-value">${data.cast}</div></div>
+    <div class="detail-item"><div class="detail-label">Language</div><div class="detail-value">${data.language}</div></div>
+    <div class="detail-item"><div class="detail-label">Country</div><div class="detail-value">${data.country}</div></div>
+  `;
+
+  // Trailer frame — load src lazily
+  document.getElementById('trailerFrame').src = '';
+
+  // Reset to info tab
+  switchTab('info');
+
+  // Show modal
+  document.getElementById('videoModal').classList.add('open');
+  // Pause main video
+  document.getElementById('videoPlayer').pause();
+}
+
+function closeModal() {
+  document.getElementById('videoModal').classList.remove('open');
+  document.getElementById('videoPlayer').pause();
+  document.getElementById('videoPlayer').currentTime = 0;
+  // Stop trailer
+  document.getElementById('trailerFrame').src = '';
+}
+
+function handleModalClick(e) {
+  if (e.target === document.getElementById('videoModal')) closeModal();
+}
+
+/* ═══════════════════════════════════════
+   TABS
+═══════════════════════════════════════ */
+function switchTab(tabName) {
+  // Update tab headers
+  document.querySelectorAll('.modal-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tabName);
+  });
+  // Update panels
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-' + tabName);
+  });
+
+  if (tabName === 'trailer') {
+    if (currentMovie && currentMovie.trailer) {
+      document.getElementById('trailerFrame').src = currentMovie.trailer;
+    }
+    document.getElementById('videoPlayer').pause();
+  } else if (tabName === 'watch') {
+    document.getElementById('trailerFrame').src = '';
+    const v = document.getElementById('videoPlayer');
+    v.play().catch(() => {});
+  } else {
+    document.getElementById('trailerFrame').src = '';
+    document.getElementById('videoPlayer').pause();
+  }
+}
+
+/* ═══════════════════════════════════════
+   ADD TO LIST FROM MODAL
+═══════════════════════════════════════ */
+function modalAddToList() {
+  if (currentMovie) {
+    showToast(`✓ "${currentMovie.title}" added to My List`);
+  }
+}
+
+/* ═══════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════ */
+function login() {
+  const email = document.getElementById('emailInput').value.trim();
+  const pass  = document.getElementById('passInput').value.trim();
+  if (!email || !pass) { showToast('Please enter your email and password.'); return; }
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('site').style.display = 'block';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginPage').style.display !== 'none') login();
+  if (e.key === 'Escape') closeModal();
+});
+
+/* NAVBAR SCROLL */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+/* SEARCH */
+function searchMovies(query) {
+  const q = query.toLowerCase().trim();
+  const cards = document.querySelectorAll('.card, .card-watch');
+  let firstMatch = null, visible = 0;
+  cards.forEach(card => {
+    const title = (card.querySelector('.card-title,.card-watch-title')?.textContent || '').toLowerCase();
+    const alt   = (card.querySelector('img')?.alt || '').toLowerCase();
+    const match = !q || title.includes(q) || alt.includes(q);
+    card.style.display = match ? '' : 'none';
+    if (match) { visible++; if (!firstMatch) firstMatch = card; }
+  });
+  const sectionIds = ['watchSection','trendingSection','moviesSection','seriesSection','newSection'];
+  const rowIds = ['watchRow','trendingRow','moviesRow','seriesRow','newRow'];
+  sectionIds.forEach((sid, i) => {
+    const section = document.getElementById(sid);
+    const row     = document.getElementById(rowIds[i]);
+    if (!section || !row) return;
+    const any = [...row.querySelectorAll('.card,.card-watch')].some(c => c.style.display !== 'none');
+    section.style.display = any ? '' : (q ? 'none' : '');
+  });
+  if (firstMatch && q) firstMatch.scrollIntoView({ behavior:'smooth', block:'center' });
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+/* ADD TO LIST */
+function addToList(e, title) {
+  e.stopPropagation();
+  showToast(`✓ "${title}" added to My List`);
+}
+
+/* TOAST */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* NAV SCROLL */
+function goToSection(id, el) {
+  document.querySelectorAll('.nav-links li').forEach(li => li.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).scrollIntoView({ behavior:'smooth' });
+}
+</script>
+</body>
+</html>
